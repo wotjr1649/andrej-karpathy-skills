@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "karpathy-skills",
-  "description": "Behavioral guidelines to reduce common LLM coding mistakes, derived from Andrej Karpathy's observations",
+  "description": "Unofficial community fork of Karpathy-inspired coding-agent guidelines",
   "owner": {
     "name": "wotjr1649"
   },
@@ -9,11 +9,15 @@
     {
       "name": "andrej-karpathy-skills",
       "source": "./",
-      "description": "Behavioral guidelines to reduce common LLM coding mistakes: Think Before Coding, Simplicity First, Surgical Changes, Goal-Driven Execution",
+      "displayName": "Karpathy-Inspired Coding Guidelines",
+      "description": "Unofficial community fork of Karpathy-inspired coding-agent guidelines. Not affiliated with or endorsed by Andrej Karpathy, OpenAI, Anthropic, or the upstream maintainers. Includes no hooks, MCP servers, install scripts, credential flows, telemetry, or data collection.",
       "version": "1.0.0",
       "author": {
         "name": "wotjr1649"
       },
+      "homepage": "https://github.com/wotjr1649/andrej-karpathy-skills",
+      "repository": "https://github.com/wotjr1649/andrej-karpathy-skills",
+      "license": "MIT",
       "keywords": [
         "guidelines",
         "best-practices",

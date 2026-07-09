@@ -1,170 +1,89 @@
-# Karpathy-Inspired Claude Code Guidelines
+# Karpathy-Inspired Codex Skills
 
-> Check out my new project [Multica](https://github.com/multica-ai/multica) — an open-source platform for running and managing coding agents with reusable skills.
->
-> Follow me on X: [https://x.com/jiayuan_jy](https://x.com/jiayuan_jy)
+English | [한국어](./README.ko.md)
 
-A single `CLAUDE.md` file to improve Claude Code behavior, derived from [Andrej Karpathy's observations](https://x.com/karpathy/status/2015883857489522876) on LLM coding pitfalls.
+This fork packages Andrej Karpathy-inspired coding-agent guidelines for Codex while keeping the original Claude skill usable. The goal is simple: make coding agents pause before coding, avoid speculative abstractions, edit surgically, and verify before claiming completion.
 
-English | [简体中文](./README.zh.md)
+## What Is Included
 
-## The Problems
+- `AGENTS.md`: Codex project instructions for repository-scoped use.
+- `skills/karpathy-guidelines/SKILL.md`: reusable skill content for Codex-compatible skill loading.
+- `.codex-plugin/plugin.json`: Codex plugin manifest that exposes the skill directory.
+- `CLAUDE.md` and `.claude-plugin/`: retained for Claude users.
 
-From Andrej's post:
+This fork intentionally does not add hooks, MCP servers, background processes, credential flows, or install scripts. That keeps the plugin easier to inspect and lowers the security surface.
 
-> "The models make wrong assumptions on your behalf and just run along with them without checking. They don't manage their confusion, don't seek clarifications, don't surface inconsistencies, don't present tradeoffs, don't push back when they should."
+## Codex Installation
 
-> "They really like to overcomplicate code and APIs, bloat abstractions, don't clean up dead code... implement a bloated construction over 1000 lines when 100 would do."
+### Option A: Repository Instructions
 
-> "They still sometimes change/remove comments and code they don't sufficiently understand as side effects, even if orthogonal to the task."
+Copy or keep `AGENTS.md` at the root of a repository where Codex should follow these guidelines. Codex reads repository-scoped `AGENTS.md` files as project instructions.
 
-## The Solution
+### Option B: Skill Directory
 
-Four principles in one file that directly address these issues:
+Use the skill directly from `skills/karpathy-guidelines/SKILL.md`, or copy the `karpathy-guidelines` directory into a Codex skills location:
 
-| Principle | Addresses |
-|-----------|-----------|
-| **Think Before Coding** | Wrong assumptions, hidden confusion, missing tradeoffs |
-| **Simplicity First** | Overcomplication, bloated abstractions |
-| **Surgical Changes** | Orthogonal edits, touching code you shouldn't |
-| **Goal-Driven Execution** | Leverage through tests-first, verifiable success criteria |
+- global: `$HOME/.agents/skills/karpathy-guidelines`
+- repository-scoped: `.agents/skills/karpathy-guidelines`
 
-## The Four Principles in Detail
+### Option C: Local Codex Plugin Development
 
-### 1. Think Before Coding
+The plugin manifest lives at `.codex-plugin/plugin.json`. For plugin development, use Codex's local plugin workflow and keep the manifest's `skills` field pointed at `./skills/`.
 
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
+Official references:
 
-LLMs often pick an interpretation silently and run with it. This principle forces explicit reasoning:
+- Codex plugin structure: https://developers.openai.com/codex/plugins/build
+- Codex skills: https://developers.openai.com/codex/concepts/customization#skills
 
-- **State assumptions explicitly** — If uncertain, ask rather than guess
-- **Present multiple interpretations** — Don't pick silently when ambiguity exists
-- **Push back when warranted** — If a simpler approach exists, say so
-- **Stop when confused** — Name what's unclear and ask for clarification
+## How To Use
 
-### 2. Simplicity First
+Ask Codex to use the Karpathy guidelines while writing, reviewing, or refactoring code. The most useful prompts are narrow and verifiable:
 
-**Minimum code that solves the problem. Nothing speculative.**
-
-Combat the tendency toward overengineering:
-
-- No features beyond what was asked
-- No abstractions for single-use code
-- No "flexibility" or "configurability" that wasn't requested
-- No error handling for impossible scenarios
-- If 200 lines could be 50, rewrite it
-
-**The test:** Would a senior engineer say this is overcomplicated? If yes, simplify.
-
-### 3. Surgical Changes
-
-**Touch only what you must. Clean up only your own mess.**
-
-When editing existing code:
-
-- Don't "improve" adjacent code, comments, or formatting
-- Don't refactor things that aren't broken
-- Match existing style, even if you'd do it differently
-- If you notice unrelated dead code, mention it — don't delete it
-
-When your changes create orphans:
-
-- Remove imports/variables/functions that YOUR changes made unused
-- Don't remove pre-existing dead code unless asked
-
-**The test:** Every changed line should trace directly to the user's request.
-
-### 4. Goal-Driven Execution
-
-**Define success criteria. Loop until verified.**
-
-Transform imperative tasks into verifiable goals:
-
-| Instead of... | Transform to... |
-|--------------|-----------------|
-| "Add validation" | "Write tests for invalid inputs, then make them pass" |
-| "Fix the bug" | "Write a test that reproduces it, then make it pass" |
-| "Refactor X" | "Ensure tests pass before and after" |
-
-For multi-step tasks, state a brief plan:
-
-```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
+```text
+Use the Karpathy guidelines while implementing this change.
+Review this diff for overengineering and unnecessary edits.
+Check whether the success criteria and verification are strong enough.
 ```
 
-Strong success criteria let the LLM loop independently. Weak criteria ("make it work") require constant clarification.
+## Cross-Agent Notes
 
-## Install
+Use `skills/karpathy-guidelines/SKILL.md` as the source of truth and keep platform files as thin adapters:
 
-**Option A: Claude Code Plugin (recommended)**
+- Codex: `AGENTS.md` plus `.codex-plugin/plugin.json`.
+- Claude: `CLAUDE.md` plus `.claude-plugin/` metadata.
+- Other agents: reuse the skill or `AGENTS.md` only when that agent documents support for those files.
 
-From within Claude Code, first add the marketplace:
-```
-/plugin marketplace add forrestchang/andrej-karpathy-skills
-```
+Avoid overlapping always-on instruction files that restate the same rules differently.
 
-Then install the plugin:
-```
-/plugin install andrej-karpathy-skills@karpathy-skills
-```
+## Maintainer Notes
 
-This installs the guidelines as a Claude Code plugin, making the skill available across all your projects.
+Keep these files aligned when the guidelines change:
 
-**Option B: CLAUDE.md (per-project)**
+- `AGENTS.md`
+- `CLAUDE.md`
+- `skills/karpathy-guidelines/SKILL.md`
+- `.codex-plugin/plugin.json`
+- `.claude-plugin/plugin.json`
 
-New project:
-```bash
-curl -o CLAUDE.md https://raw.githubusercontent.com/forrestchang/andrej-karpathy-skills/main/CLAUDE.md
-```
+Avoid adding automation unless there is a clear reviewable need. If hooks, MCP servers, or external services are ever added, document the trust boundary, required permissions, and verification steps.
 
-Existing project (append):
-```bash
-echo "" >> CLAUDE.md
-curl https://raw.githubusercontent.com/forrestchang/andrej-karpathy-skills/main/CLAUDE.md >> CLAUDE.md
-```
+## Current Improvement Backlog
 
-## Using with Cursor
+Reviewing the upstream repository showed repeated interest in Codex support, AGENTS instructions, self-checking behavior, and multi-agent guidance. This fork addresses the lowest-risk foundation first:
 
-This repository includes a committed Cursor project rule ([`.cursor/rules/karpathy-guidelines.mdc`](.cursor/rules/karpathy-guidelines.mdc)) so the same guidelines apply when you open the project in Cursor. See **[CURSOR.md](CURSOR.md)** for setup, using the rule in other projects, and how this relates to Claude Code.
+- add first-class Codex plugin metadata;
+- add `AGENTS.md` for Codex repository instructions;
+- replace Cursor-specific files with Codex-oriented instructions;
+- provide English and Korean README files;
+- keep hook-based enforcement out of scope until a dedicated security review justifies it.
 
-## Key Insight
+During the 2026-07-09 review, the fork had no open GitHub issues or pull requests. Upstream had many open pull requests and no open non-PR issues in the Codex/Cursor/plugin searches.
 
-From Andrej:
+## Source
 
-> "LLMs are exceptionally good at looping until they meet specific goals... Don't tell it what to do, give it success criteria and watch it go."
+Fork: https://github.com/wotjr1649/andrej-karpathy-skills
 
-The "Goal-Driven Execution" principle captures this: transform imperative instructions into declarative goals with verification loops.
-
-## How to Know It's Working
-
-These guidelines are working if you see:
-
-- **Fewer unnecessary changes in diffs** — Only requested changes appear
-- **Fewer rewrites due to overcomplication** — Code is simple the first time
-- **Clarifying questions come before implementation** — Not after mistakes
-- **Clean, minimal PRs** — No drive-by refactoring or "improvements"
-
-## Customization
-
-These guidelines are designed to be merged with project-specific instructions. Add them to your existing `CLAUDE.md` or create a new one.
-
-For project-specific rules, add sections like:
-
-```markdown
-## Project-Specific Guidelines
-
-- Use TypeScript strict mode
-- All API endpoints must have tests
-- Follow the existing error handling patterns in `src/utils/errors.ts`
-```
-
-## Tradeoff Note
-
-These guidelines bias toward **caution over speed**. For trivial tasks (simple typo fixes, obvious one-liners), use judgment — not every change needs the full rigor.
-
-The goal is reducing costly mistakes on non-trivial work, not slowing down simple tasks.
+Upstream: https://github.com/multica-ai/andrej-karpathy-skills
 
 ## License
 

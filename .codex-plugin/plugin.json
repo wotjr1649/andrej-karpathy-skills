@@ -1,6 +1,6 @@
 {
   "name": "andrej-karpathy-skills",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Unofficial community fork packaging Karpathy-inspired coding-agent guidelines for Codex.",
   "author": {
     "name": "wotjr1649",
@@ -32,6 +32,7 @@
       "Use Karpathy guidelines while editing.",
       "Check whether verification is missing."
     ],
-    "brandColor": "#10A37F"
+    "brandColor": "#10A37F",
+    "websiteURL": "https://github.com/wotjr1649/andrej-karpathy-skills"
   }
 }

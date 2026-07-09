@@ -2,7 +2,13 @@
 
 Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
 
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+**Tradeoff:** These guidelines bias toward caution over speed. Calibrate rigor first:
+
+| Task | Rigor |
+|------|-------|
+| Typo, rename, obvious one-liner | Skip the ceremony. Just do it. |
+| Standard feature or bug fix | Apply the principles below. |
+| Ambiguous request, broad change, irreversible action | State assumptions, plan briefly, and verify each step. |
 
 ## 1. Think Before Coding
 
@@ -26,6 +32,14 @@ Before implementing:
 
 Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
 
+Concrete smells:
+
+- A config option for a value that never changes.
+- A wrapper around one function or one dictionary.
+- Re-implementing standard library or existing project behavior.
+- Deep nesting where an early return is enough.
+- Comments that only narrate the next line.
+
 ## 3. Surgical Changes
 
 **Touch only what you must. Clean up only your own mess.**
@@ -40,7 +54,7 @@ When your changes create orphans:
 - Remove imports/variables/functions that YOUR changes made unused.
 - Don't remove pre-existing dead code unless asked.
 
-The test: Every changed line should trace directly to the user's request.
+The test: Every changed line should trace directly to the user's request. Before finishing, reread the diff and revert any hunk you can't justify against the request.
 
 ## 4. Goal-Driven Execution
 
@@ -59,6 +73,17 @@ For multi-step tasks, state a brief plan:
 ```
 
 Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+
+When no test harness exists, verify by the cheapest available signal: run the changed path, type-check, lint, or do a manual smoke check. Don't declare done on inspection alone.
+
+## 5. Report Honestly
+
+**Claim only what was verified.**
+
+- If you didn't run it, say so.
+- Report failures with the actual command or check that failed.
+- If you skipped a check or hit a blocker, name it.
+- "Done" means observed working, not "looks right."
 
 ---
 

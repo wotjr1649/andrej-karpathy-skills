@@ -1,0 +1,37 @@
+{
+  "name": "andrej-karpathy-skills",
+  "version": "1.0.0",
+  "description": "Karpathy-inspired coding-agent guidelines packaged for Codex.",
+  "author": {
+    "name": "wotjr1649",
+    "url": "https://github.com/wotjr1649/andrej-karpathy-skills"
+  },
+  "homepage": "https://github.com/wotjr1649/andrej-karpathy-skills",
+  "repository": "https://github.com/wotjr1649/andrej-karpathy-skills",
+  "license": "MIT",
+  "keywords": [
+    "codex",
+    "agents",
+    "skills",
+    "guidelines",
+    "karpathy"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Andrej Karpathy Skills",
+    "shortDescription": "Karpathy-inspired Codex coding guidelines.",
+    "longDescription": "Reusable Codex skill and AGENTS.md guidance for reducing hidden assumptions, overengineering, broad unrelated edits, and unverified completion claims.",
+    "developerName": "wotjr1649",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Review this change for overengineering.",
+      "Use Karpathy guidelines while editing.",
+      "Check whether verification is missing."
+    ],
+    "brandColor": "#10A37F"
+  }
+}

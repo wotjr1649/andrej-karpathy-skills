@@ -102,7 +102,6 @@ Check whether the verification story is strong enough.
 - `.claude-plugin/plugin.json`
 - `.claude-plugin/marketplace.json`
 - `.agents/plugins/marketplace.json`
-- `.agents/plugins/marketplace.json`
 
 Claude는 명시적 plugin version을 `.claude-plugin/plugin.json`에만 둡니다. Claude marketplace entry에서는 `version`을 의도적으로 생략해서 `plugin.json`을 단일 version source로 유지합니다.
 

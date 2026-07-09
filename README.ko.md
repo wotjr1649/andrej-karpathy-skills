@@ -1,142 +1,139 @@
-# Karpathy-Inspired Codex Skills
+# Karpathy-Inspired Agent Guidelines
 
 [English](./README.md) | 한국어
 
-이 포크는 Andrej Karpathy 스타일의 코딩 에이전트 지침을 Codex에서 바로 사용할 수 있도록 정리한 저장소입니다. 핵심 목표는 명확합니다. 코딩 전에 멈춰 생각하고, 추측성 추상화를 줄이고, 필요한 부분만 수정하며, 검증 없이 완료를 주장하지 않게 만드는 것입니다.
+이 저장소는 upstream의 Claude 중심 guideline 프로젝트를 비공식으로 fork한 커뮤니티 프로젝트입니다. fork의 목적은 Claude Code 지원을 유지하면서, upstream에 부족했던 Codex 배포 경로를 보강하는 것입니다.
 
-## 포함된 구성
+내용 자체는 가볍고 실용적인 코딩 에이전트 행동 지침입니다. 에이전트가 추측을 드러내고, 추상화를 과하게 만들지 않고, 필요한 부분만 수정하며, 검증 없이 완료를 주장하지 않도록 돕습니다.
 
-- `AGENTS.md`: Codex가 저장소 단위로 읽을 프로젝트 지침입니다.
-- `skills/karpathy-guidelines/SKILL.md`: Codex 호환 skill로 재사용할 수 있는 지침입니다.
-- `.codex-plugin/plugin.json`: skill 디렉터리를 노출하는 Codex 플러그인 매니페스트입니다.
-- `CLAUDE.md`, `.claude-plugin/`: Claude 사용자를 위해 유지합니다.
+이 저장소는 Andrej Karpathy, OpenAI, Anthropic, 또는 upstream 유지보수자가 공식 승인하거나 보증한 프로젝트가 아닙니다.
 
-이 포크는 의도적으로 hooks, MCP 서버, 백그라운드 프로세스, credential 흐름, 설치 스크립트, telemetry, data collection을 추가하지 않습니다. 플러그인을 더 쉽게 검토할 수 있고 보안 표면도 작게 유지됩니다.
+## 이 Fork의 이유
 
-이 저장소는 비공식 커뮤니티 포크입니다. Andrej Karpathy, OpenAI, Anthropic, 또는 업스트림 유지보수자가 공식 승인하거나 보증한 프로젝트가 아닙니다.
+upstream 저장소는 주로 Claude Code 기준으로 설명되어 있습니다. `CLAUDE.md`, Claude plugin 설치 경로, Cursor rule이 핵심입니다. 유용하지만 Codex 사용자를 위한 first-class 설치 표면은 부족합니다.
 
-## Codex 설치 방법
+이 fork는 그 빠진 Codex 경로를 추가합니다.
 
-### 옵션 A: 저장소 지침
+- Codex 저장소 지침용 `AGENTS.md`
+- Codex plugin packaging용 `.codex-plugin/plugin.json`
+- GitHub 저장소를 Codex marketplace로 추가할 수 있게 하는 `.agents/plugins/marketplace.json`
+- Codex와 Claude 설치 방법을 정리한 영어/한국어 README
 
-Codex가 이 지침을 따르길 원하는 저장소 루트에 `AGENTS.md`를 두면 됩니다. Codex는 저장소 범위의 `AGENTS.md`를 프로젝트 지침으로 읽습니다.
+Claude 지원도 유지합니다.
 
-### 옵션 B: Skill 디렉터리
+- Claude Code project memory용 `CLAUDE.md`
+- Claude plugin 설치용 `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`
 
-`skills/karpathy-guidelines/SKILL.md`를 직접 사용하거나 `karpathy-guidelines` 디렉터리를 Codex skill 경로로 복사합니다.
+hooks, MCP 서버, 설치 스크립트, credential 흐름, telemetry, data collection은 포함하지 않습니다.
 
-- 전역: `$HOME/.agents/skills/karpathy-guidelines`
-- 저장소 범위: `.agents/skills/karpathy-guidelines`
+## Codex 설치
 
-### 옵션 C: 로컬 Codex 플러그인 개발
+### Git Marketplace 설치
 
-플러그인 매니페스트는 `.codex-plugin/plugin.json`에 있습니다. 로컬 플러그인 개발 시 `skills` 필드는 `./skills/`를 가리키도록 유지합니다.
-
-### 옵션 D: Codex Git 마켓플레이스
-
-이 저장소에는 최소 Codex 마켓플레이스 catalog인 `.agents/plugins/marketplace.json`이 포함되어 있습니다. Git 기반 설치에서 Codex는 이 저장소를 marketplace source로 clone하고, catalog entry를 marketplace root 기준으로 해석합니다. 플러그인 매니페스트가 저장소 루트의 `.codex-plugin/plugin.json`에 있으므로 catalog는 `source.path: "./"`로 저장소 루트를 가리킵니다.
-
-권장 릴리스 흐름:
+안정적이고 재현 가능한 설치를 위해 release tag를 사용하세요. 아래 예시는 `andrej-karpathy-skills--v1.0.1` tag가 remote에 push된 뒤에 유효합니다. 유지보수자는 release PR을 merge한 뒤 그 merge commit에 tag를 만들고 Git marketplace 설치를 테스트하거나 공지해야 합니다.
 
 ```text
-git tag andrej-karpathy-skills--v1.0.0
-git push origin andrej-karpathy-skills--v1.0.0
-codex plugin marketplace add wotjr1649/andrej-karpathy-skills --ref andrej-karpathy-skills--v1.0.0
+codex plugin marketplace add wotjr1649/andrej-karpathy-skills --ref andrej-karpathy-skills--v1.0.1
 codex plugin add andrej-karpathy-skills@karpathy-skills
 ```
 
-이 저장소에서 sparse checkout을 쓰려면 `.agents/plugins`, `.codex-plugin`, `skills`가 모두 포함되어야 합니다. 플러그인 source가 저장소 루트이기 때문입니다. 공개 설치 안내에는 tag 또는 고정 commit을 사용하세요. 사용자가 모든 future change를 자동으로 받는 것이 의도된 경우가 아니라면 `main`을 권장 설치 ref로 안내하지 않는 편이 안전합니다.
+plugin 설치 또는 업데이트 후에는 새 Codex thread를 시작해야 새 plugin metadata와 skill이 반영됩니다.
 
-### 옵션 E: Claude Git 마켓플레이스
+### 저장소 지침으로 사용
 
-Claude Code는 `.claude-plugin/marketplace.json`이 있는 GitHub 저장소를 marketplace로 추가할 수 있습니다.
+특정 저장소에서 항상 이 지침이 적용되길 원하면 `AGENTS.md`를 그 저장소 루트에 복사하세요. Codex는 해당 저장소에서 작업을 시작하기 전에 repo-scoped `AGENTS.md`를 읽습니다.
+
+항상 적용되는 Codex 프로젝트 동작이 필요하면 이 경로를 쓰는 것이 맞습니다.
+
+## Claude Code 설치
+
+### Git Marketplace 설치
+
+Claude Code도 같은 release tag를 사용합니다. 아래 명령 역시 `andrej-karpathy-skills--v1.0.1` tag가 remote에 존재한다고 가정합니다.
 
 ```text
-claude plugin marketplace add wotjr1649/andrej-karpathy-skills@andrej-karpathy-skills--v1.0.0
+claude plugin marketplace add wotjr1649/andrej-karpathy-skills@andrej-karpathy-skills--v1.0.1
 claude plugin install andrej-karpathy-skills@karpathy-skills
 ```
 
 설치 후 Claude Code를 재시작하거나 활성 세션에서 `/reload-plugins`를 실행하세요.
 
-공식 참고 문서:
+### Project Memory로 사용
 
-- Codex plugin structure: https://developers.openai.com/codex/plugins/build
-- Codex skills: https://developers.openai.com/codex/concepts/customization#skills
+특정 Claude Code 프로젝트에서 항상 이 지침이 적용되길 원하면 `CLAUDE.md`를 그 저장소 루트에 복사하세요. Claude Code는 session startup 때 project `CLAUDE.md`를 읽습니다.
 
-## 사용 예시
+항상 적용되는 Claude 프로젝트 동작이 필요하면 이 경로를 쓰는 것이 맞습니다.
 
-Codex에게 코드 작성, 리뷰, 리팩터링 중 Karpathy guidelines를 사용하라고 요청하면 됩니다. 가장 좋은 요청은 좁고 검증 가능한 형태입니다.
+## 로딩 방식
+
+두 가지 동작을 구분해야 합니다.
+
+| 표면 | 세션 시작 시 자동 로드? | 용도 |
+|---|---:|---|
+| `AGENTS.md` | 예. Codex가 repo path에 있는 파일을 읽음 | 항상 적용되는 Codex 프로젝트 지침 |
+| `CLAUDE.md` | 예. Claude Code가 repo path에 있는 파일을 읽음 | 항상 적용되는 Claude 프로젝트 지침 |
+| Codex plugin skill | 전체 skill은 아님. Codex가 skill metadata를 보고 필요할 때 선택 가능 | 여러 repo에서 재사용하는 workflow/guidance |
+| Claude plugin skill | 전체 skill은 아님. Claude가 skill metadata를 보고 관련 있을 때 자동 로드 가능 | 여러 repo에서 재사용하는 workflow/guidance |
+
+즉 plugin 설치가 매 turn마다 전체 지침을 강제로 주입하는 persistent mode는 아닙니다. plugin은 skill을 사용 가능하게 만들고, 모델이 task와 맞다고 판단하면 skill을 호출할 수 있게 합니다. 결정적으로 항상 적용되는 동작이 필요하면 Codex는 `AGENTS.md`, Claude Code는 `CLAUDE.md`를 사용하세요.
+
+## 사용 방법
+
+이 plugin은 일반적인 코딩 요청 중 지침이 관련 있을 때 자동으로 선택되는 것을 목표로 합니다. 특히 코드 작성, 리뷰, 리팩터링, 검증 품질 확인에 적합합니다.
+
+좋은 요청 예시:
 
 ```text
-Use the Karpathy guidelines while implementing this change.
 Review this diff for overengineering and unnecessary edits.
-Check whether the success criteria and verification are strong enough.
+Implement this change with minimal unrelated edits.
+Check whether the verification story is strong enough.
 ```
 
-## Cross-Agent 메모
-
-`skills/karpathy-guidelines/SKILL.md`를 source of truth로 두고 플랫폼별 파일은 얇은 adapter로 유지합니다.
-
-- Codex: `AGENTS.md`, `.codex-plugin/plugin.json`
-- Claude: `CLAUDE.md`, `.claude-plugin/` metadata
-- 다른 agent: 해당 agent가 이 파일 형식을 지원한다고 문서화한 경우에만 skill 또는 `AGENTS.md`를 재사용
-
-같은 규칙을 서로 다르게 반복하는 always-on instruction 파일은 피합니다.
-
-## 마켓플레이스 등록 메모
-
-curated 또는 public listing을 먼저 노리기보다 repo 기반 marketplace 배포부터 검증합니다.
-
-1. 플러그인은 instruction-only로 유지합니다. hooks, MCP 서버, 설치 스크립트, credential 흐름, telemetry, data collection을 추가하지 않습니다.
-2. MIT 라이선스에 따라 `LICENSE`와 upstream attribution을 유지합니다.
-3. 설치 안내에는 release tag를 사용하고, 동작이 바뀌면 plugin version을 올립니다.
-4. 공유 전 로컬 manifest를 검증합니다.
-
-```text
-claude plugin validate .
-```
-
-5. release tag를 push한 뒤 disposable Codex/Claude profile 또는 본인 계정에서 Git 기반 설치 경로를 smoke-test합니다.
-
-```text
-codex plugin marketplace add wotjr1649/andrej-karpathy-skills --ref andrej-karpathy-skills--v1.0.0 --json
-codex plugin list --available --json
-codex plugin add andrej-karpathy-skills@karpathy-skills --json
-claude plugin marketplace add wotjr1649/andrej-karpathy-skills@andrej-karpathy-skills--v1.0.0
-claude plugin install andrej-karpathy-skills@karpathy-skills
-```
-
-이 명령들은 로컬 plugin config를 변경하므로, 테스트 프로필에서 실행하거나 이 Git marketplace를 로컬에 추가하기로 결정한 뒤 실행하세요.
+일반 사용에서 사용자가 직접 skill을 로드할 필요는 없습니다. 기대한 상황에서 지침이 적용되지 않는다면 요청을 더 구체적으로 쓰거나, project-level `AGENTS.md` / `CLAUDE.md` 경로를 사용하세요.
 
 ## 유지보수 메모
 
-지침이 바뀌면 다음 파일을 함께 맞춰야 합니다.
+지침 동작이 바뀌면 다음 파일을 함께 맞춥니다.
 
 - `AGENTS.md`
 - `CLAUDE.md`
 - `skills/karpathy-guidelines/SKILL.md`
 - `.codex-plugin/plugin.json`
 - `.claude-plugin/plugin.json`
+- `.claude-plugin/marketplace.json`
+- `.agents/plugins/marketplace.json`
+- `.agents/plugins/marketplace.json`
 
-명확히 검토 가능한 필요가 생기기 전까지 자동화는 추가하지 않는 편이 낫습니다. hooks, MCP 서버, 외부 서비스가 필요해지면 trust boundary, 필요한 권한, 검증 절차를 문서화해야 합니다.
+Claude는 명시적 plugin version을 `.claude-plugin/plugin.json`에만 둡니다. Claude marketplace entry에서는 `version`을 의도적으로 생략해서 `plugin.json`을 단일 version source로 유지합니다.
 
-## 현재 개선 백로그
+릴리스마다 tag를 만듭니다.
 
-업스트림 저장소를 확인해 보니 Codex 지원, AGENTS 지침, self-checking behavior, multi-agent guidance에 대한 PR이 반복적으로 올라와 있습니다. 이 포크는 먼저 가장 낮은 위험의 기반 작업을 반영합니다.
+```text
+git tag andrej-karpathy-skills--v1.0.1
+git push origin andrej-karpathy-skills--v1.0.1
+```
 
-- Codex 플러그인 메타데이터 추가
-- Codex 저장소 지침용 `AGENTS.md` 추가
-- Cursor 전용 파일을 Codex 중심 지침으로 교체
-- 영어/한국어 README 제공
-- hook 기반 강제 적용은 별도 보안 리뷰 전까지 제외
+그 다음 Git 기반 설치 경로를 smoke-test합니다.
 
-2026-07-09 리뷰 당시 포크에는 열린 GitHub issues 또는 pull requests가 없었습니다. 확인한 Codex/Cursor/plugin 검색어 기준으로 업스트림에는 열린 PR이 많고, 열린 non-PR issue는 없었습니다.
+```text
+codex plugin marketplace add wotjr1649/andrej-karpathy-skills --ref andrej-karpathy-skills--v1.0.1 --json
+codex plugin list --available --json
+codex plugin add andrej-karpathy-skills@karpathy-skills --json
+claude plugin marketplace add wotjr1649/andrej-karpathy-skills@andrej-karpathy-skills--v1.0.1
+claude plugin install andrej-karpathy-skills@karpathy-skills
+```
+
+이 명령들은 로컬 plugin config를 변경하므로, 테스트 프로필에서 실행하거나 이 Git marketplace를 로컬에 추가하기로 결정한 뒤 실행하세요.
 
 ## 출처
 
-Fork: https://github.com/wotjr1649/andrej-karpathy-skills
-
-Upstream: https://github.com/multica-ai/andrej-karpathy-skills
+- Fork: https://github.com/wotjr1649/andrej-karpathy-skills
+- Upstream: https://github.com/multica-ai/andrej-karpathy-skills
+- Codex customization: https://developers.openai.com/codex/concepts/customization
+- Codex plugin structure: https://developers.openai.com/codex/plugins/build
+- Claude Code skills: https://code.claude.com/docs/en/skills
+- Claude Code memory: https://code.claude.com/docs/en/memory
+- Claude plugin marketplaces: https://code.claude.com/docs/en/plugin-marketplaces
 
 ## 라이선스
 

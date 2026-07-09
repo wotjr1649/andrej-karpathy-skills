@@ -1,142 +1,138 @@
-# Karpathy-Inspired Codex Skills
+# Karpathy-Inspired Agent Guidelines
 
 English | [한국어](./README.ko.md)
 
-This fork packages Andrej Karpathy-inspired coding-agent guidelines for Codex while keeping the original Claude skill usable. The goal is simple: make coding agents pause before coding, avoid speculative abstractions, edit surgically, and verify before claiming completion.
+This is an unofficial community fork of the upstream Claude-focused guideline project. The fork exists to fill the missing Codex distribution path while keeping Claude Code support intact.
 
-## What Is Included
+The content is still the same kind of lightweight behavioral guidance: make coding agents surface assumptions, avoid speculative abstractions, edit surgically, and verify before claiming completion.
 
-- `AGENTS.md`: Codex project instructions for repository-scoped use.
-- `skills/karpathy-guidelines/SKILL.md`: reusable skill content for Codex-compatible skill loading.
-- `.codex-plugin/plugin.json`: Codex plugin manifest that exposes the skill directory.
-- `CLAUDE.md` and `.claude-plugin/`: retained for Claude users.
+This fork is not affiliated with or endorsed by Andrej Karpathy, OpenAI, Anthropic, or the upstream maintainers.
 
-This fork intentionally does not add hooks, MCP servers, background processes, credential flows, telemetry, or data collection. That keeps the plugin easier to inspect and lowers the security surface.
+## Why This Fork Exists
 
-This is an unofficial community fork. It is not affiliated with or endorsed by Andrej Karpathy, OpenAI, Anthropic, or the upstream maintainers.
+The upstream repository is primarily framed around Claude Code: a `CLAUDE.md` file, a Claude plugin install path, and Cursor rules. That is useful, but it does not give Codex users a first-class install surface.
 
-## Codex Installation
+This fork adds the missing Codex pieces:
 
-### Option A: Repository Instructions
+- `AGENTS.md` for Codex repository-scoped instructions.
+- `.codex-plugin/plugin.json` for Codex plugin packaging.
+- `.agents/plugins/marketplace.json` so the GitHub repository can be added as a Codex marketplace.
+- English and Korean README instructions for Codex and Claude installation.
 
-Copy or keep `AGENTS.md` at the root of a repository where Codex should follow these guidelines. Codex reads repository-scoped `AGENTS.md` files as project instructions.
+It also keeps Claude support:
 
-### Option B: Skill Directory
+- `CLAUDE.md` for Claude Code project memory.
+- `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` for Claude plugin installation.
 
-Use the skill directly from `skills/karpathy-guidelines/SKILL.md`, or copy the `karpathy-guidelines` directory into a Codex skills location:
+No hooks, MCP servers, install scripts, credential flows, telemetry, or data collection are included.
 
-- global: `$HOME/.agents/skills/karpathy-guidelines`
-- repository-scoped: `.agents/skills/karpathy-guidelines`
+## Install For Codex
 
-### Option C: Local Codex Plugin Development
+### Git Marketplace Install
 
-The plugin manifest lives at `.codex-plugin/plugin.json`. For plugin development, use Codex's local plugin workflow and keep the manifest's `skills` field pointed at `./skills/`.
-
-### Option D: Codex Git Marketplace
-
-This repository includes a minimal Codex marketplace catalog at `.agents/plugins/marketplace.json`. For Git-backed installs, Codex clones the repository as a marketplace source and resolves the catalog entry relative to the marketplace root. The catalog uses `source.path: "./"` because the plugin manifest lives at the repository root in `.codex-plugin/plugin.json`.
-
-Recommended release flow:
+Use the release tag so installs are stable and repeatable. The examples below are valid after the `andrej-karpathy-skills--v1.0.1` tag has been pushed. Maintainers should merge the release PR, tag the merge commit, and then announce or smoke-test the Git marketplace install:
 
 ```text
-git tag andrej-karpathy-skills--v1.0.0
-git push origin andrej-karpathy-skills--v1.0.0
-codex plugin marketplace add wotjr1649/andrej-karpathy-skills --ref andrej-karpathy-skills--v1.0.0
+codex plugin marketplace add wotjr1649/andrej-karpathy-skills --ref andrej-karpathy-skills--v1.0.1
 codex plugin add andrej-karpathy-skills@karpathy-skills
 ```
 
-Do not use a sparse checkout for this repository unless it includes `.agents/plugins`, `.codex-plugin`, and `skills`, because the plugin source is the repository root. Use a tag or pinned commit for public install instructions. Do not publish `main` as the recommended install ref unless users should automatically receive every future change.
+Start a new Codex thread after installing or updating a plugin so the new plugin metadata and skills are picked up.
 
-### Option E: Claude Git Marketplace
+### Repository Instructions
 
-Claude Code can add this GitHub repository as a marketplace because `.claude-plugin/marketplace.json` is present.
+If you want the guidelines to apply automatically in a specific repository, copy `AGENTS.md` into that repository root. Codex reads repo-scoped `AGENTS.md` before it starts work in that repo.
+
+Use this path for always-on project behavior.
+
+## Install For Claude Code
+
+### Git Marketplace Install
+
+Use the same release tag for Claude Code. The command below also assumes `andrej-karpathy-skills--v1.0.1` exists on the remote.
 
 ```text
-claude plugin marketplace add wotjr1649/andrej-karpathy-skills@andrej-karpathy-skills--v1.0.0
+claude plugin marketplace add wotjr1649/andrej-karpathy-skills@andrej-karpathy-skills--v1.0.1
 claude plugin install andrej-karpathy-skills@karpathy-skills
 ```
 
-After install, restart Claude Code or run `/reload-plugins` in an active session.
+After installing, restart Claude Code or run `/reload-plugins` in an active session.
 
-Official references:
+### Project Memory
 
-- Codex plugin structure: https://developers.openai.com/codex/plugins/build
-- Codex skills: https://developers.openai.com/codex/concepts/customization#skills
+If you want the guidelines to apply automatically in a specific Claude Code project, copy `CLAUDE.md` into that repository root. Claude Code reads project `CLAUDE.md` files at session startup.
 
-## How To Use
+Use this path for always-on project behavior.
 
-Ask Codex to use the Karpathy guidelines while writing, reviewing, or refactoring code. The most useful prompts are narrow and verifiable:
+## How Loading Works
+
+There are two different behaviors:
+
+| Surface | Loaded automatically at session start? | What it is for |
+|---|---:|---|
+| `AGENTS.md` | Yes, in Codex when present in the repo path | Always-on Codex project guidance |
+| `CLAUDE.md` | Yes, in Claude Code when present in the repo path | Always-on Claude project guidance |
+| Codex plugin skill | Not the full skill. Codex sees skill metadata and can choose it when relevant. | Reusable workflow/guidance across repos |
+| Claude plugin skill | Not the full skill. Claude sees skill metadata and can load it automatically when relevant. | Reusable workflow/guidance across repos |
+
+So installing the plugin does not inject the full guideline text into every turn like a persistent mode. It makes the skill available, and the model can invoke it when the task matches. For deterministic always-on behavior, use `AGENTS.md` for Codex or `CLAUDE.md` for Claude Code.
+
+## Usage
+
+The plugin is intended to trigger from normal coding requests where the guidance is relevant, especially writing, reviewing, refactoring, or checking verification quality.
+
+Good prompts:
 
 ```text
-Use the Karpathy guidelines while implementing this change.
 Review this diff for overengineering and unnecessary edits.
-Check whether the success criteria and verification are strong enough.
+Implement this change with minimal unrelated edits.
+Check whether the verification story is strong enough.
 ```
 
-## Cross-Agent Notes
-
-Use `skills/karpathy-guidelines/SKILL.md` as the source of truth and keep platform files as thin adapters:
-
-- Codex: `AGENTS.md` plus `.codex-plugin/plugin.json`.
-- Claude: `CLAUDE.md` plus `.claude-plugin/` metadata.
-- Other agents: reuse the skill or `AGENTS.md` only when that agent documents support for those files.
-
-Avoid overlapping always-on instruction files that restate the same rules differently.
-
-## Marketplace Registration Notes
-
-Start with repo-based marketplace distribution before seeking any curated or public listing:
-
-1. Keep the plugin instruction-only: no hooks, MCP servers, install scripts, credential flows, telemetry, or data collection.
-2. Keep `LICENSE` and upstream attribution intact under the MIT license.
-3. Use a release tag for installation instructions and bump the plugin version when behavior changes.
-4. Validate the local manifests before sharing:
-
-```text
-claude plugin validate .
-```
-
-5. After the release tag is pushed, smoke-test the Git-backed install path in a disposable Codex/Claude profile or your own account:
-
-```text
-codex plugin marketplace add wotjr1649/andrej-karpathy-skills --ref andrej-karpathy-skills--v1.0.0 --json
-codex plugin list --available --json
-codex plugin add andrej-karpathy-skills@karpathy-skills --json
-claude plugin marketplace add wotjr1649/andrej-karpathy-skills@andrej-karpathy-skills--v1.0.0
-claude plugin install andrej-karpathy-skills@karpathy-skills
-```
-
-These commands mutate local plugin configuration, so use a test profile or run them only when you intentionally want to add this Git marketplace locally.
+You should not need to manually load the skill in normal use. If the agent does not apply the guidance when expected, make the request more specific or use the project-level `AGENTS.md` / `CLAUDE.md` path instead.
 
 ## Maintainer Notes
 
-Keep these files aligned when the guidelines change:
+Keep these files aligned when the guideline behavior changes:
 
 - `AGENTS.md`
 - `CLAUDE.md`
 - `skills/karpathy-guidelines/SKILL.md`
 - `.codex-plugin/plugin.json`
 - `.claude-plugin/plugin.json`
+- `.claude-plugin/marketplace.json`
+- `.agents/plugins/marketplace.json`
 
-Avoid adding automation unless there is a clear reviewable need. If hooks, MCP servers, or external services are ever added, document the trust boundary, required permissions, and verification steps.
+For Claude, keep the explicit plugin version in `.claude-plugin/plugin.json`. The Claude marketplace entry intentionally omits `version` so `plugin.json` remains the single version source.
 
-## Current Improvement Backlog
+For each release:
 
-Reviewing the upstream repository showed repeated interest in Codex support, AGENTS instructions, self-checking behavior, and multi-agent guidance. This fork addresses the lowest-risk foundation first:
+```text
+git tag andrej-karpathy-skills--v1.0.1
+git push origin andrej-karpathy-skills--v1.0.1
+```
 
-- add first-class Codex plugin metadata;
-- add `AGENTS.md` for Codex repository instructions;
-- replace Cursor-specific files with Codex-oriented instructions;
-- provide English and Korean README files;
-- keep hook-based enforcement out of scope until a dedicated security review justifies it.
+Then smoke-test the Git-backed install path:
 
-During the 2026-07-09 review, the fork had no open GitHub issues or pull requests. Upstream had many open pull requests and no open non-PR issues in the Codex/Cursor/plugin searches.
+```text
+codex plugin marketplace add wotjr1649/andrej-karpathy-skills --ref andrej-karpathy-skills--v1.0.1 --json
+codex plugin list --available --json
+codex plugin add andrej-karpathy-skills@karpathy-skills --json
+claude plugin marketplace add wotjr1649/andrej-karpathy-skills@andrej-karpathy-skills--v1.0.1
+claude plugin install andrej-karpathy-skills@karpathy-skills
+```
 
-## Source
+These commands mutate local plugin configuration, so use a test profile or run them only when you intentionally want to add this Git marketplace locally.
 
-Fork: https://github.com/wotjr1649/andrej-karpathy-skills
+## Sources
 
-Upstream: https://github.com/multica-ai/andrej-karpathy-skills
+- Fork: https://github.com/wotjr1649/andrej-karpathy-skills
+- Upstream: https://github.com/multica-ai/andrej-karpathy-skills
+- Codex customization: https://developers.openai.com/codex/concepts/customization
+- Codex plugin structure: https://developers.openai.com/codex/plugins/build
+- Claude Code skills: https://code.claude.com/docs/en/skills
+- Claude Code memory: https://code.claude.com/docs/en/memory
+- Claude plugin marketplaces: https://code.claude.com/docs/en/plugin-marketplaces
 
 ## License
 

@@ -11,7 +11,9 @@
 - `.codex-plugin/plugin.json`: skill 디렉터리를 노출하는 Codex 플러그인 매니페스트입니다.
 - `CLAUDE.md`, `.claude-plugin/`: Claude 사용자를 위해 유지합니다.
 
-이 포크는 의도적으로 hooks, MCP 서버, 백그라운드 프로세스, credential 흐름, 설치 스크립트를 추가하지 않습니다. 플러그인을 더 쉽게 검토할 수 있고 보안 표면도 작게 유지됩니다.
+이 포크는 의도적으로 hooks, MCP 서버, 백그라운드 프로세스, credential 흐름, 설치 스크립트, telemetry, data collection을 추가하지 않습니다. 플러그인을 더 쉽게 검토할 수 있고 보안 표면도 작게 유지됩니다.
+
+이 저장소는 비공식 커뮤니티 포크입니다. Andrej Karpathy, OpenAI, Anthropic, 또는 업스트림 유지보수자가 공식 승인하거나 보증한 프로젝트가 아닙니다.
 
 ## Codex 설치 방법
 
@@ -29,6 +31,32 @@ Codex가 이 지침을 따르길 원하는 저장소 루트에 `AGENTS.md`를 �
 ### 옵션 C: 로컬 Codex 플러그인 개발
 
 플러그인 매니페스트는 `.codex-plugin/plugin.json`에 있습니다. 로컬 플러그인 개발 시 `skills` 필드는 `./skills/`를 가리키도록 유지합니다.
+
+### 옵션 D: Codex Git 마켓플레이스
+
+이 저장소에는 최소 Codex 마켓플레이스 catalog인 `.agents/plugins/marketplace.json`이 포함되어 있습니다. Git 기반 설치에서 Codex는 이 저장소를 marketplace source로 clone하고, catalog entry를 marketplace root 기준으로 해석합니다. 플러그인 매니페스트가 저장소 루트의 `.codex-plugin/plugin.json`에 있으므로 catalog는 `source.path: "./"`로 저장소 루트를 가리킵니다.
+
+권장 릴리스 흐름:
+
+```text
+git tag andrej-karpathy-skills--v1.0.0
+git push origin andrej-karpathy-skills--v1.0.0
+codex plugin marketplace add wotjr1649/andrej-karpathy-skills --ref andrej-karpathy-skills--v1.0.0
+codex plugin add andrej-karpathy-skills@karpathy-skills
+```
+
+이 저장소에서 sparse checkout을 쓰려면 `.agents/plugins`, `.codex-plugin`, `skills`가 모두 포함되어야 합니다. 플러그인 source가 저장소 루트이기 때문입니다. 공개 설치 안내에는 tag 또는 고정 commit을 사용하세요. 사용자가 모든 future change를 자동으로 받는 것이 의도된 경우가 아니라면 `main`을 권장 설치 ref로 안내하지 않는 편이 안전합니다.
+
+### 옵션 E: Claude Git 마켓플레이스
+
+Claude Code는 `.claude-plugin/marketplace.json`이 있는 GitHub 저장소를 marketplace로 추가할 수 있습니다.
+
+```text
+claude plugin marketplace add wotjr1649/andrej-karpathy-skills@andrej-karpathy-skills--v1.0.0
+claude plugin install andrej-karpathy-skills@karpathy-skills
+```
+
+설치 후 Claude Code를 재시작하거나 활성 세션에서 `/reload-plugins`를 실행하세요.
 
 공식 참고 문서:
 
@@ -54,6 +82,31 @@ Check whether the success criteria and verification are strong enough.
 - 다른 agent: 해당 agent가 이 파일 형식을 지원한다고 문서화한 경우에만 skill 또는 `AGENTS.md`를 재사용
 
 같은 규칙을 서로 다르게 반복하는 always-on instruction 파일은 피합니다.
+
+## 마켓플레이스 등록 메모
+
+curated 또는 public listing을 먼저 노리기보다 repo 기반 marketplace 배포부터 검증합니다.
+
+1. 플러그인은 instruction-only로 유지합니다. hooks, MCP 서버, 설치 스크립트, credential 흐름, telemetry, data collection을 추가하지 않습니다.
+2. MIT 라이선스에 따라 `LICENSE`와 upstream attribution을 유지합니다.
+3. 설치 안내에는 release tag를 사용하고, 동작이 바뀌면 plugin version을 올립니다.
+4. 공유 전 로컬 manifest를 검증합니다.
+
+```text
+claude plugin validate .
+```
+
+5. release tag를 push한 뒤 disposable Codex/Claude profile 또는 본인 계정에서 Git 기반 설치 경로를 smoke-test합니다.
+
+```text
+codex plugin marketplace add wotjr1649/andrej-karpathy-skills --ref andrej-karpathy-skills--v1.0.0 --json
+codex plugin list --available --json
+codex plugin add andrej-karpathy-skills@karpathy-skills --json
+claude plugin marketplace add wotjr1649/andrej-karpathy-skills@andrej-karpathy-skills--v1.0.0
+claude plugin install andrej-karpathy-skills@karpathy-skills
+```
+
+이 명령들은 로컬 plugin config를 변경하므로, 테스트 프로필에서 실행하거나 이 Git marketplace를 로컬에 추가하기로 결정한 뒤 실행하세요.
 
 ## 유지보수 메모
 

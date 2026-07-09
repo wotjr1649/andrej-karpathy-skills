@@ -1,7 +1,7 @@
 {
   "name": "andrej-karpathy-skills",
   "version": "1.0.0",
-  "description": "Karpathy-inspired coding-agent guidelines packaged for Codex.",
+  "description": "Unofficial community fork packaging Karpathy-inspired coding-agent guidelines for Codex.",
   "author": {
     "name": "wotjr1649",
     "url": "https://github.com/wotjr1649/andrej-karpathy-skills"
@@ -18,9 +18,9 @@
   ],
   "skills": "./skills/",
   "interface": {
-    "displayName": "Andrej Karpathy Skills",
-    "shortDescription": "Karpathy-inspired Codex coding guidelines.",
-    "longDescription": "Reusable Codex skill and AGENTS.md guidance for reducing hidden assumptions, overengineering, broad unrelated edits, and unverified completion claims.",
+    "displayName": "Karpathy-Inspired Coding Guidelines",
+    "shortDescription": "Unofficial fork of Karpathy-inspired Codex guidelines.",
+    "longDescription": "Reusable Codex skill and AGENTS.md guidance for reducing hidden assumptions, overengineering, broad unrelated edits, and unverified completion claims. This is an unofficial community fork, not affiliated with or endorsed by Andrej Karpathy, OpenAI, Anthropic, or the upstream maintainers. It includes no hooks, MCP servers, install scripts, credential flows, telemetry, or data collection.",
     "developerName": "wotjr1649",
     "category": "Productivity",
     "capabilities": [
